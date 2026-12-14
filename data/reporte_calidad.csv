@@ -1,0 +1,19 @@
+dimension,regla,antes,evaluados_antes,fallas_antes,despues,evaluados_despues,fallas_despues
+Completitud,Celdas no vacías en recorridos,99.971,53389260,15325,100,48245955,0
+Completitud,Celdas no vacías en usuarios,100,985385,0,100,984915,0
+Unicidad,id_recorrido único,100,3559284,1,100,3216397,0
+Unicidad,Filas de recorridos no duplicadas,100,3559284,1,100,3216397,0
+Unicidad,id_usuario único en maestro de usuarios,100,197077,0,100,196983,0
+Temporalidad,Fecha origen válida y dentro de 2024,100,3559284,0,100,3216397,0
+Temporalidad,Fecha destino válida y ≥ fecha origen,99.905,3559284,3379,100,3216397,0
+Temporalidad,Fecha de alta de usuario válida (2024),100,197077,0,100,196983,0
+Veracidad,Duración plausible (60 s – 4 h),90.678,3559284,331783,100,3216397,0
+Veracidad,Coordenadas dentro de CABA,100,3559284,0,100,3216397,0
+Veracidad,Modelo y género en dominio válido,99.664,3559284,11946,100,3216397,0
+Veracidad,Edad de usuario plausible (16–90),99.952,197077,94,100,196983,0
+Precisión,Coordenadas con ≥ 4 decimales,98.521,3559284,52652,100,3216397,0
+Precisión,Duración = destino − origen (±60 s),99.905,3559284,3385,100,3216397,0
+Precisión,Edad expresada como entero,100,197077,0,100,196983,0
+Consistencia,Coordenada de estación = canónica (±50 m),100,3559284,0,100,3216397,0
+Consistencia,Nombre de estación = canónico,100,3559284,0,100,3216397,0
+Consistencia,Género del viaje = género del usuario,100,1136377,0,100,1005503,0

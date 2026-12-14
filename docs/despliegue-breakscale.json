@@ -1,0 +1,212 @@
+{
+ "nodes": [
+  {
+   "id": "navegador",
+   "kind": "client",
+   "label": "Navegador del usuario",
+   "x": 0,
+   "y": 330,
+   "config": {
+    "rps": 5,
+    "timeoutMs": 15000
+   }
+  },
+  {
+   "id": "landing",
+   "kind": "cdn",
+   "label": "Landing Astro (estática)",
+   "x": 380,
+   "y": 90,
+   "config": {
+    "hitRate": 1
+   }
+  },
+  {
+   "id": "shiny",
+   "kind": "service",
+   "label": "App Shiny vía WebSocket (R, 127.0.0.1:4039)",
+   "x": 380,
+   "y": 330,
+   "config": {
+    "capacity": 1,
+    "serviceMs": 120,
+    "queueLimit": 64
+   }
+  },
+  {
+   "id": "memoria",
+   "kind": "cache",
+   "label": "data.table en memoria (3,2 M filas)",
+   "x": 720,
+   "y": 330,
+   "config": {
+    "hitRate": 1,
+    "capacity": 1,
+    "serviceMs": 8
+   }
+  },
+  {
+   "id": "teselas",
+   "kind": "cdn",
+   "label": "Teselas OpenStreetMap",
+   "x": 380,
+   "y": 600,
+   "config": {
+    "hitRate": 1
+   }
+  },
+  {
+   "id": "osrm",
+   "kind": "service",
+   "label": "OSRM ruta ciclista (routing.openstreetmap.de)",
+   "x": 720,
+   "y": 600,
+   "config": {
+    "capacity": 4,
+    "serviceMs": 350,
+    "timeoutMs": 10000
+   }
+  },
+  {
+   "id": "etl",
+   "kind": "cron",
+   "label": "ETL batch (Rscript etl.R)",
+   "x": 0,
+   "y": 900,
+   "config": {
+    "intervalMs": 600000,
+    "batchSize": 1
+   }
+  },
+  {
+   "id": "csv",
+   "kind": "objectstore",
+   "label": "CSV crudos EcoBici 2024 (800 MB)",
+   "x": 380,
+   "y": 900,
+   "config": {}
+  },
+  {
+   "id": "rds",
+   "kind": "objectstore",
+   "label": "data/*.rds + resumen_landing.json",
+   "x": 720,
+   "y": 900,
+   "config": {}
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "navegador",
+   "to": "landing",
+   "weight": 1
+  },
+  {
+   "id": "e3",
+   "from": "navegador",
+   "to": "teselas",
+   "weight": 6
+  },
+  {
+   "id": "e5",
+   "from": "shiny",
+   "to": "memoria",
+   "weight": 9
+  },
+  {
+   "id": "e6",
+   "from": "shiny",
+   "to": "osrm",
+   "weight": 1
+  },
+  {
+   "id": "e7",
+   "from": "etl",
+   "to": "csv",
+   "weight": 1
+  },
+  {
+   "id": "e8",
+   "from": "etl",
+   "to": "rds",
+   "weight": 1
+  },
+  {
+   "id": "e2",
+   "from": "navegador",
+   "to": "shiny",
+   "weight": 3
+  }
+ ],
+ "annotations": [
+  {
+   "id": "s1",
+   "kind": "section",
+   "label": "Usuario",
+   "x": -40,
+   "y": 260,
+   "width": 300,
+   "height": 200,
+   "tone": 0
+  },
+  {
+   "id": "s2",
+   "kind": "section",
+   "label": "Hosting estático (Vercel / Netlify)",
+   "x": 340,
+   "y": 20,
+   "width": 300,
+   "height": 200,
+   "tone": 1
+  },
+  {
+   "id": "s3",
+   "kind": "section",
+   "label": "Servidor R: shinyapps.io, Posit Connect o Docker",
+   "x": 340,
+   "y": 260,
+   "width": 680,
+   "height": 200,
+   "tone": 2
+  },
+  {
+   "id": "s4",
+   "kind": "section",
+   "label": "Servicios externos de OpenStreetMap",
+   "x": 340,
+   "y": 530,
+   "width": 680,
+   "height": 200,
+   "tone": 3
+  },
+  {
+   "id": "s5",
+   "kind": "section",
+   "label": "Proceso batch local (antes de desplegar)",
+   "x": -40,
+   "y": 830,
+   "width": 1020,
+   "height": 200,
+   "tone": 4
+  },
+  {
+   "id": "n1",
+   "kind": "note",
+   "x": 1080,
+   "y": 300,
+   "width": 340,
+   "size": "md",
+   "text": "Un proceso de R atiende una petición a la vez (1 slot). Mientras espera la ruta de OSRM, bloquea al resto de usuarios: el p99 se dispara aunque el proceso esté poco ocupado. Se arregla con más procesos o instancias, o con llamadas asíncronas."
+  },
+  {
+   "id": "n2",
+   "kind": "note",
+   "x": 1040,
+   "y": 870,
+   "width": 380,
+   "size": "md",
+   "text": "El ETL se ejecuta a mano. La app carga data/*.rds al arrancar y la landing copia el JSON al compilar."
+  }
+ ]
+}

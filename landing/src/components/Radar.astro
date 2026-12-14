@@ -1,0 +1,74 @@
+---
+// Diagrama de araña (antes vs. después del ETL) generado en tiempo de compilación como SVG.
+interface Serie { dimension: string; antes: number; despues: number }
+interface Props { datos: Serie[] }
+const { datos } = Astro.props;
+
+const size = 420;
+const c = size / 2;
+const R = 140;
+const n = datos.length;
+const rmin = Math.max(0, Math.floor(Math.min(...datos.flatMap((d) => [d.antes, d.despues]))) - 1);
+const ang = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / n;
+const rad = (v: number) => ((Math.max(v, rmin) - rmin) / (100 - rmin)) * R;
+const punto = (i: number, v: number) => [c + rad(v) * Math.cos(ang(i)), c + rad(v) * Math.sin(ang(i))];
+const poligono = (vals: number[]) => vals.map((v, i) => punto(i, v).map((x) => x.toFixed(1)).join(",")).join(" ");
+
+const niveles = Array.from({ length: 100 - rmin + 1 }, (_, k) => rmin + k).filter((v) => v > rmin);
+const pct = (v: number) => v.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0%";
+const antes = datos.map((d) => d.antes);
+const despues = datos.map((d) => d.despues);
+---
+
+<figure class="radar">
+  <svg viewBox={`0 0 ${size} ${size}`} role="img"
+       aria-label={`Diagrama de araña de calidad. ${datos.map((d) => `${d.dimension}: ${pct(d.antes)} antes, ${pct(d.despues)} después`).join(". ")}`}>
+    {niveles.map((v) => (
+      <polygon class="anillo" points={poligono(datos.map(() => v))} />
+    ))}
+    {datos.map((_, i) => {
+      const [x, y] = punto(i, 100);
+      return <line class="eje" x1={c} y1={c} x2={x} y2={y} />;
+    })}
+    {niveles.map((v) => (
+      <text class="escala num" x={c + 8} y={c - rad(v) + 15}>{v}&nbsp;%</text>
+    ))}
+    <polygon class="serie antes" points={poligono(antes)} />
+    <polygon class="serie despues" points={poligono(despues)} />
+    {antes.map((v, i) => { const [x, y] = punto(i, v); return <circle class="p antes" cx={x} cy={y} r="3.5" />; })}
+    {despues.map((v, i) => { const [x, y] = punto(i, v); return <circle class="p despues" cx={x} cy={y} r="3.5" />; })}
+    {datos.map((d, i) => {
+      const a = ang(i);
+      const x = c + (R + 24) * Math.cos(a);
+      const y = c + (R + 24) * Math.sin(a);
+      const anchor = Math.abs(Math.cos(a)) < 0.15 ? "middle" : Math.cos(a) > 0 ? "start" : "end";
+      const dy = Math.sin(a) < -0.5 ? -6 : Math.sin(a) > 0.5 ? 14 : 4;
+      return <text class="etiqueta" x={x} y={y + dy} text-anchor={anchor}>{d.dimension}</text>;
+    })}
+  </svg>
+  <figcaption>
+    <span><i class="sw antes"></i>Antes del ETL</span>
+    <span><i class="sw despues"></i>Después del ETL</span>
+    <span class="nota">Escala radial de {rmin}&nbsp;% a 100&nbsp;%</span>
+  </figcaption>
+</figure>
+
+<style>
+  .radar { margin: 0; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .anillo { fill: none; stroke: var(--border); stroke-width: 1; }
+  .eje { stroke: var(--border); stroke-width: 1; }
+  .escala { fill: var(--muted); font-size: 10px; }
+  .etiqueta { fill: var(--text); font-size: 13px; font-weight: 550; }
+  .serie { stroke-width: 2; stroke-linejoin: round; }
+  .serie.antes { fill: color-mix(in srgb, var(--serie-antes) 20%, transparent); stroke: var(--serie-antes); }
+  .serie.despues { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+  .p.antes { fill: var(--serie-antes); }
+  .p.despues { fill: var(--accent); }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.25rem; font-size: 0.88rem; color: var(--muted); margin-top: 0.5rem; }
+  figcaption span { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .sw { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+  .sw.antes { background: var(--serie-antes); }
+  .sw.despues { background: var(--accent); }
+  .nota { flex-basis: 100%; text-align: center; font-size: 0.8rem; }
+</style>

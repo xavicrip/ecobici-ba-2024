@@ -1,0 +1,20 @@
+# Datos crudos (superan el límite de GitHub; se descargan de Buenos Aires Data)
+/badata_ecobici_recorridos_realizados_2024.csv
+/usuarios_ecobici_2024.csv
+
+# Generados por etl.R
+/data/*.rds
+
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+rsconnect/
+
+# Entorno y sistema
+.env
+.env.*
+!.env.example
+.DS_Store
+node_modules/

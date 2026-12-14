@@ -1,0 +1,410 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import Base from "../layouts/Base.astro";
+import Radar from "../components/Radar.astro";
+import datos from "../data/resumen.json";
+
+import imgMapa from "../assets/capturas/mapa.jpg";
+import imgSim from "../assets/capturas/simulacion.jpg";
+import imgRuta from "../assets/capturas/ruta.jpg";
+import imgEst from "../assets/capturas/estadisticas.jpg";
+
+const APP_URL = import.meta.env.PUBLIC_SHINY_URL || "http://127.0.0.1:4039";
+
+const fmt = (x: number) => x.toLocaleString("es-AR");
+const pct = (x: number, d = 2) =>
+  x.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "\u00a0%";
+
+const { n, resumen, reglas } = datos;
+const conservado = (100 * n.viajes_limpios) / n.viajes_raw;
+const duracion = reglas.find((r) => r.regla.startsWith("Duración plausible"));
+const fallasTotales = resumen.reduce((s, r) => s + r.fallas_antes, 0);
+
+const descripcion: Record<string, string> = {
+  Completitud: "Sin celdas vacías en los campos clave.",
+  Unicidad: "Cada recorrido y cada usuario aparecen una sola vez.",
+  Temporalidad: "Fechas válidas, dentro de 2024 y en orden.",
+  Veracidad: "Duraciones, edades y coordenadas plausibles.",
+  Precisión: "Coordenadas con 4 o más decimales y duraciones coherentes.",
+  Consistencia: "Un solo nombre y una sola ubicación por estación.",
+};
+
+const etl = [
+  { verbo: "Extraer", icono: "ph:download-simple", texto: "Lee 800 MB de CSV como texto para no perder nada en la lectura." },
+  { verbo: "Tipar", icono: "ph:ruler", texto: "Convierte fechas, números e identificadores. Lo ilegible queda vacío y se cuenta." },
+  { verbo: "Medir", icono: "ph:shield-check", texto: `Evalúa ${reglas.length} reglas en seis dimensiones, antes y después de limpiar.` },
+  { verbo: "Limpiar", icono: "ph:broom", texto: "Quita duplicados y viajes inverosímiles, unifica estaciones y completa el género." },
+  { verbo: "Cargar", icono: "ph:database", texto: "Guarda tablas livianas que la app abre en segundos." },
+];
+
+const stack = ["R 4.6", "Shiny", "bslib", "Leaflet", "OpenStreetMap", "OSRM", "data.table", "plotly", "sf", "Astro"];
+---
+
+<Base
+  title="EcoBici BA 2024 | Un año de bicicletas públicas en un mapa"
+  description="App Shiny que recrea el uso de EcoBici en Buenos Aires durante 2024, con un ETL y un reporte de calidad de datos."
+>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#" class="marca" aria-label="EcoBici BA 2024, inicio">
+        <span class="marca-ico"><Icon name="ph:bicycle" /></span>
+        EcoBici BA 2024
+      </a>
+      <nav aria-label="Secciones">
+        <a href="#app">La app</a>
+        <a href="#etl">ETL</a>
+        <a href="#calidad">Calidad</a>
+        <a href="#ejecutar">Ejecutar</a>
+      </nav>
+      <a class="btn btn-primary btn-nav" href={APP_URL} target="_blank" rel="noopener">
+        Abrir la app <Icon name="ph:arrow-up-right" />
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Proyecto académico UTPL</p>
+          <h1>Un año de EcoBici, recreado en un mapa</h1>
+          <p class="sub">
+            Más de 3,2 millones de recorridos en Buenos Aires durante 2024, depurados con un ETL y explorados en Shiny.
+          </p>
+          <div class="ctas">
+            <a class="btn btn-primary" href={APP_URL} target="_blank" rel="noopener">
+              Abrir la app <Icon name="ph:arrow-up-right" />
+            </a>
+            <a class="btn btn-ghost" href="#calidad">Ver la calidad</a>
+          </div>
+        </div>
+        <div class="hero-img">
+          <Image src={imgMapa} alt="Mapa de uso de la app: estaciones de EcoBici en Buenos Aires dimensionadas según la cantidad de salidas" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 680px, 100vw" loading="eager" fetchpriority="high" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Cifras -->
+    <section class="cifras" aria-label="Cifras del proyecto">
+      <div class="wrap cifras-grid">
+        <div>
+          <p class="cifra num">{fmt(n.viajes_raw)}</p>
+          <p class="cifra-txt">recorridos en el archivo original</p>
+        </div>
+        <div>
+          <p class="cifra num">{fmt(n.viajes_limpios)}</p>
+          <p class="cifra-txt">recorridos válidos tras el ETL ({pct(conservado, 1)})</p>
+        </div>
+        <div>
+          <p class="cifra num">{fmt(n.estaciones)}</p>
+          <p class="cifra-txt">estaciones con coordenadas verificadas</p>
+        </div>
+        <div>
+          <p class="cifra num">{fmt(n.usuarios_limpios)}</p>
+          <p class="cifra-txt">usuarios dados de alta en 2024</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- La app -->
+    <section id="app" class="seccion">
+      <div class="wrap">
+        <h2 class="reveal">Cuatro formas de mirar la ciudad en bicicleta</h2>
+        <p class="lead reveal">Cada vista responde a filtros de fecha, hora, modelo y género, calculados en el servidor.</p>
+
+        <div class="bento">
+          <article class="celda c-sim reveal">
+            <div class="celda-txt">
+              <h3><Icon name="ph:play-circle" /> Simulación de un día</h3>
+              <p>Reproduce un día completo cada cinco minutos. Cada punto es una bicicleta en circulación.</p>
+            </div>
+            <Image src={imgSim} alt="Simulación del 15 de octubre de 2024 a las 18:00 con 440 bicicletas en circulación" widths={[600, 900, 1200]} sizes="(min-width: 1024px) 760px, 100vw" />
+          </article>
+
+          <article class="celda c-ruta reveal">
+            <div class="celda-txt">
+              <h3><Icon name="ph:path" /> Ruta entre estaciones</h3>
+              <p>Traza el camino ciclista por calles reales y lo compara con los viajes de 2024 de ese mismo par.</p>
+            </div>
+            <Image src={imgRuta} alt="Ruta ciclista por calles entre las estaciones Pacífico y Plaza de la Shoá, el par con más recorridos de 2024" widths={[480, 720, 960]} sizes="(min-width: 1024px) 380px, 100vw" class="img-ruta" />
+          </article>
+
+          <article class="celda c-est reveal">
+            <div class="celda-txt">
+              <h3><Icon name="ph:chart-line-up" /> Estadísticas</h3>
+              <p>Demanda por día, por hora y por estación, con los mismos filtros del mapa.</p>
+            </div>
+            <Image src={imgEst} alt="Gráficos de recorridos por día, por día de la semana y hora, y estaciones con más salidas" widths={[480, 720, 960]} sizes="(min-width: 1024px) 380px, 100vw" />
+          </article>
+
+          <article class="celda c-arq reveal">
+            <Icon name="ph:cpu" class="arq-ico" />
+            <h3>Cliente y servidor, cada uno en lo suyo</h3>
+            <p>
+              R filtra {fmt(n.viajes_limpios)} filas en el servidor. El navegador solo recibe el mapa y los gráficos
+              que se ven en pantalla.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETL -->
+    <section id="etl" class="seccion etl">
+      <div class="wrap">
+        <h2 class="reveal">Del CSV crudo a un dato confiable</h2>
+        <ol class="flujo">
+          {etl.map((p) => (
+            <li class="reveal">
+              <span class="flujo-ico"><Icon name={p.icono} /></span>
+              <h3>{p.verbo}</h3>
+              <p>{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+        {duracion && (
+          <p class="hallazgo reveal">
+            <strong class="num">{fmt(duracion.fallas_antes)}</strong> recorridos duraban menos de un minuto o más de cuatro
+            horas. Fueron la mayor fuente de error del archivo original.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Calidad -->
+    <section id="calidad" class="seccion">
+      <div class="wrap calidad-grid">
+        <div class="calidad-radar reveal">
+          <Radar datos={resumen} />
+        </div>
+        <div>
+          <p class="eyebrow">Reporte de calidad</p>
+          <h2>Seis dimensiones, medidas antes y después</h2>
+          <p class="lead">
+            El ETL detectó {fmt(fallasTotales)} incumplimientos en el archivo original y dejó las seis dimensiones al 100&nbsp;%.
+          </p>
+          <dl class="dims">
+            {resumen.map((d) => (
+              <div class="dim">
+                <dt>{d.dimension}</dt>
+                <dd class="dim-val num">
+                  {pct(d.antes)} <Icon name="ph:arrow-right" /> <span>{pct(d.despues)}</span>
+                </dd>
+                <dd class="dim-txt">{descripcion[d.dimension]}</dd>
+                <dd class="dim-fallas num">
+                  {d.fallas_antes === 0 ? "Sin fallas" : `${fmt(d.fallas_antes)} ${d.fallas_antes === 1 ? "falla" : "fallas"}`}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ejecutar -->
+    <section id="ejecutar" class="seccion ejecutar">
+      <div class="wrap">
+        <h2 class="reveal">Ejecútalo en tu equipo</h2>
+        <p class="lead reveal">Necesitas R con los paquetes de la lista y Node 22 o superior para esta página.</p>
+        <div class="terminal reveal">
+          <div class="terminal-bar"><Icon name="ph:terminal-window" /> Terminal</div>
+          <pre><code><span class="c"># 1. ETL: lee los CSV y genera data/ con el reporte de calidad</span>
+Rscript etl.R
+
+<span class="c"># 2. App Shiny en http://127.0.0.1:4039</span>
+Rscript -e 'shiny::runApp(".", host = "127.0.0.1", port = 4039)'
+
+<span class="c"># 3. Esta landing</span>
+cd landing && npm install && npm run dev</code></pre>
+        </div>
+        <ul class="chips" aria-label="Tecnologías">
+          {stack.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="wrap pie-in">
+      <p class="pie-datos">
+        Datos: <a href="https://data.buenosaires.gob.ar/dataset/bicicletas-publicas" target="_blank" rel="noopener">Buenos Aires Data</a>, Gobierno de la Ciudad de Buenos Aires. Recorridos y usuarios de EcoBici, 2024.
+      </p>
+      <p><Icon name="ph:graduation-cap" /> Proyecto académico UTPL. Reporte generado el {datos.generado}.</p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  /* Navegación */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-in { height: 68px; display: flex; align-items: center; gap: 2rem; }
+  .marca { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 650; text-decoration: none; letter-spacing: -0.01em; }
+  .marca-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--on-accent); }
+  .marca-ico [data-icon] { width: 20px; height: 20px; }
+  nav { display: flex; gap: 1.75rem; margin-left: auto; }
+  nav a { text-decoration: none; color: var(--muted); font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+  nav a:hover { color: var(--text); }
+  .btn-nav { padding: 0.55rem 1.05rem; font-size: 0.9rem; }
+  @media (max-width: 767px) {
+    nav { display: none; }
+    .btn-nav { margin-left: auto; }
+    .marca { font-size: 0.95rem; }
+  }
+
+  /* Hero */
+  .hero { padding: 72px 0 64px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+  .eyebrow { font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 1rem; }
+  h1 { font-size: clamp(2.3rem, 4vw, 3.35rem); line-height: 1.06; max-width: 15ch; }
+  .sub { margin-top: 1.25rem; font-size: 1.15rem; color: var(--muted); max-width: 36ch; }
+  .ctas { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero-img {
+    border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);
+    box-shadow: var(--shadow); background: var(--surface);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * { animation: subir 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .hero-copy > :nth-child(2) { animation-delay: 0.06s; }
+    .hero-copy > :nth-child(3) { animation-delay: 0.12s; }
+    .hero-copy > :nth-child(4) { animation-delay: 0.18s; }
+    .hero-img { animation: subir 1s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  }
+  @media (max-width: 1023px) {
+    .hero { padding: 48px 0; }
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  /* Cifras */
+  .cifras { border-block: 1px solid var(--border); background: var(--surface); }
+  .cifras-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cifras-grid > div { padding: 32px 24px; border-left: 1px solid var(--border); }
+  .cifras-grid > div:first-child { border-left: 0; padding-left: 0; }
+  .cifra { font-size: clamp(1.7rem, 2.6vw, 2.3rem); font-weight: 600; }
+  .cifra-txt { color: var(--muted); font-size: 0.93rem; margin-top: 0.35rem; }
+  @media (max-width: 767px) {
+    .cifras-grid { grid-template-columns: 1fr 1fr; }
+    .cifras-grid > div { padding: 22px 12px; border-left: 0; }
+    .cifras-grid > div:nth-child(even) { border-left: 1px solid var(--border); padding-left: 16px; }
+    .cifras-grid > div:first-child { padding-left: 12px; }
+    .cifras-grid > div:nth-child(n + 3) { border-top: 1px solid var(--border); }
+  }
+
+  /* Secciones */
+  .seccion { padding: 112px 0; }
+  .seccion h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); max-width: 22ch; }
+  .lead { margin-top: 1rem; color: var(--muted); font-size: 1.08rem; max-width: 60ch; }
+  @media (max-width: 767px) { .seccion { padding: 72px 0; } }
+
+  /* Bento de la app */
+  .bento {
+    margin-top: 48px; display: grid; gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-areas: "sim sim ruta" "est arq ruta";
+  }
+  .celda {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; display: flex; flex-direction: column; gap: 20px; overflow: hidden;
+  }
+  .celda h3 { font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+  .celda h3 [data-icon] { color: var(--accent); width: 1.3em; height: 1.3em; flex: none; }
+  .celda p { color: var(--muted); margin-top: 0.4rem; font-size: 0.98rem; }
+  .celda :global(img) {
+    border-radius: var(--radius-img); border: 1px solid var(--border);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .celda:hover :global(img) { transform: scale(1.015); }
+  }
+  .c-sim { grid-area: sim; }
+  .c-ruta { grid-area: ruta; }
+  .c-ruta :global(.img-ruta) { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: center 60%; }
+  .c-est { grid-area: est; }
+  .c-arq {
+    grid-area: arq; justify-content: flex-end;
+    background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+  }
+  .c-arq p { color: color-mix(in srgb, var(--on-accent) 86%, transparent); }
+  .arq-ico { width: 40px; height: 40px; margin-bottom: auto; }
+  @media (max-width: 1023px) {
+    .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "sim sim" "ruta est" "ruta arq"; }
+  }
+  @media (max-width: 767px) {
+    .bento { grid-template-columns: 1fr; grid-template-areas: "sim" "ruta" "est" "arq"; }
+    .c-arq { min-height: 220px; }
+  }
+
+  /* ETL */
+  .etl { background: var(--surface-2); }
+  .flujo { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+  .flujo li { padding: 0 24px 0 0; position: relative; }
+  .flujo li + li { padding-left: 24px; border-left: 1px solid var(--border); }
+  .flujo-ico {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--accent); margin-bottom: 1rem;
+  }
+  .flujo-ico [data-icon] { width: 22px; height: 22px; }
+  .flujo h3 { font-size: 1.1rem; }
+  .flujo p { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
+  .hallazgo {
+    margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border);
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem); max-width: 52ch; line-height: 1.45;
+  }
+  .hallazgo strong { color: var(--serie-antes); font-weight: 600; }
+  @media (max-width: 1023px) {
+    .flujo { grid-template-columns: 1fr 1fr; gap: 32px 0; }
+    .flujo li, .flujo li + li { padding: 0 20px; border-left: 1px solid var(--border); }
+  }
+  @media (max-width: 767px) {
+    .flujo { grid-template-columns: 1fr; gap: 28px; }
+    .flujo li, .flujo li + li { padding: 0 0 0 18px; border-left: 2px solid var(--border); }
+  }
+
+  /* Calidad */
+  .calidad-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+  .calidad-radar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 20px 20px; }
+  .dims { margin: 36px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; }
+  .dim { margin: 0; padding-top: 14px; border-top: 1px solid var(--border); }
+  .dim dt { font-weight: 600; }
+  .dim dd { margin: 0; }
+  .dim-val { display: flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; color: var(--serie-antes); margin-top: 0.2rem; }
+  .dim-val span { color: var(--accent); font-weight: 600; }
+  .dim-val [data-icon] { color: var(--muted); width: 0.95em; }
+  .dim-txt { color: var(--muted); font-size: 0.92rem; margin-top: 0.3rem; }
+  .dim-fallas { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+  @media (max-width: 1023px) { .calidad-grid { grid-template-columns: 1fr; gap: 40px; } .calidad-radar { max-width: 560px; order: 2; } }
+  @media (max-width: 767px) { .dims { grid-template-columns: 1fr; } }
+
+  /* Ejecutar */
+  .ejecutar { padding-top: 0; }
+  .terminal {
+    margin-top: 36px; border-radius: var(--radius); overflow: hidden;
+    background: #0f1513; border: 1px solid #24302b; color: #dfe9e4; box-shadow: var(--shadow);
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 0.5rem; padding: 10px 18px;
+    font-family: var(--mono); font-size: 0.8rem; color: #9fb1a9; border-bottom: 1px solid #24302b;
+  }
+  pre { margin: 0; padding: 22px 22px 26px; overflow-x: auto; font-family: var(--mono); font-size: 0.92rem; line-height: 1.75; }
+  .c { color: #7fa092; }
+  .chips { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips li {
+    padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 0.88rem; color: var(--muted);
+  }
+
+  /* Pie */
+  .pie { border-top: 1px solid var(--border); padding: 36px 0 48px; color: var(--muted); font-size: 0.9rem; }
+  .pie-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+  .pie p { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+  .pie .pie-datos { display: block; }
+  .pie a { color: var(--text); text-underline-offset: 3px; }
+</style>

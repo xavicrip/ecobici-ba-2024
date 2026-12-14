@@ -1,0 +1,123 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /*
+   * Tokens. Un solo acento (el verde de la app Shiny) y neutros fríos.
+   * Radios: superficies 14px, imágenes dentro de superficies 8px, botones y chips en píldora.
+   * El naranja (--serie-antes) solo se usa como serie de datos "antes del ETL".
+   */
+  :root {
+    --bg: #f7f8f7;
+    --surface: #ffffff;
+    --surface-2: #eef2f0;
+    --text: #17201c;
+    --muted: #4f5b56;
+    --border: #dde3e0;
+    --accent: #0f7b5f;
+    --accent-strong: #0b6550;
+    --accent-soft: #dff1ea;
+    --on-accent: #ffffff;
+    --serie-antes: #d9623f;
+    --shadow: 0 1px 2px rgb(15 60 45 / 0.06), 0 12px 32px -12px rgb(15 60 45 / 0.18);
+    --radius: 14px;
+    --radius-img: 8px;
+    --font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1110;
+      --surface: #141a18;
+      --surface-2: #1a2320;
+      --text: #e8eeeb;
+      --muted: #a3b0aa;
+      --border: #26312d;
+      --accent: #3cc497;
+      --accent-strong: #5fd6ad;
+      --accent-soft: #143329;
+      --on-accent: #06281d;
+      --serie-antes: #f08a68;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.1; letter-spacing: -0.025em; margin: 0; font-weight: 650; }
+  p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
+  @media (max-width: 767px) { .wrap { padding-inline: 16px; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
+    padding: 0.8rem 1.35rem; border-radius: 999px; font-weight: 600; font-size: 0.97rem;
+    text-decoration: none; border: 1px solid transparent;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s, border-color 0.2s;
+  }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-strong); }
+  .btn-ghost { border-color: var(--border); color: var(--text); background: var(--surface); }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .btn [data-icon] { width: 1.1em; height: 1.1em; }
+
+  .num { font-family: var(--mono); font-feature-settings: "tnum"; letter-spacing: -0.02em; }
+
+  /* Aparición al entrar en pantalla: solo si el navegador lo soporta y el usuario no pidió menos movimiento */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+      @keyframes reveal {
+        from { opacity: 0; transform: translateY(28px); }
+        to { opacity: 1; transform: none; }
+      }
+    }
+  }
+</style>

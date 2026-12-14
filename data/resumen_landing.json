@@ -1,0 +1,299 @@
+{
+  "n": {
+    "viajes_raw": 3559284,
+    "viajes_limpios": 3216397,
+    "usuarios_raw": 197077,
+    "usuarios_limpios": 196983,
+    "estaciones": 398,
+    "fechas_imputadas": 0
+  },
+  "resumen": [
+    {
+      "dimension": "Completitud",
+      "antes": 99.986,
+      "despues": 100,
+      "fallas_antes": 15325,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Unicidad",
+      "antes": 100,
+      "despues": 100,
+      "fallas_antes": 2,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Temporalidad",
+      "antes": 99.968,
+      "despues": 100,
+      "fallas_antes": 3379,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Veracidad",
+      "antes": 97.574,
+      "despues": 100,
+      "fallas_antes": 343823,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Precisión",
+      "antes": 99.475,
+      "despues": 100,
+      "fallas_antes": 56037,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Consistencia",
+      "antes": 100,
+      "despues": 100,
+      "fallas_antes": 0,
+      "fallas_despues": 0
+    }
+  ],
+  "reglas": [
+    {
+      "dimension": "Completitud",
+      "regla": "Celdas no vacías en recorridos",
+      "antes": 99.971,
+      "evaluados_antes": 53389260,
+      "fallas_antes": 15325,
+      "despues": 100,
+      "evaluados_despues": 48245955,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Completitud",
+      "regla": "Celdas no vacías en usuarios",
+      "antes": 100,
+      "evaluados_antes": 985385,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 984915,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Unicidad",
+      "regla": "id_recorrido único",
+      "antes": 100,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 1,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Unicidad",
+      "regla": "Filas de recorridos no duplicadas",
+      "antes": 100,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 1,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Unicidad",
+      "regla": "id_usuario único en maestro de usuarios",
+      "antes": 100,
+      "evaluados_antes": 197077,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 196983,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Temporalidad",
+      "regla": "Fecha origen válida y dentro de 2024",
+      "antes": 100,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Temporalidad",
+      "regla": "Fecha destino válida y ≥ fecha origen",
+      "antes": 99.905,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 3379,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Temporalidad",
+      "regla": "Fecha de alta de usuario válida (2024)",
+      "antes": 100,
+      "evaluados_antes": 197077,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 196983,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Veracidad",
+      "regla": "Duración plausible (60 s – 4 h)",
+      "antes": 90.678,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 331783,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Veracidad",
+      "regla": "Coordenadas dentro de CABA",
+      "antes": 100,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Veracidad",
+      "regla": "Modelo y género en dominio válido",
+      "antes": 99.664,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 11946,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Veracidad",
+      "regla": "Edad de usuario plausible (16–90)",
+      "antes": 99.952,
+      "evaluados_antes": 197077,
+      "fallas_antes": 94,
+      "despues": 100,
+      "evaluados_despues": 196983,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Precisión",
+      "regla": "Coordenadas con ≥ 4 decimales",
+      "antes": 98.521,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 52652,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Precisión",
+      "regla": "Duración = destino − origen (±60 s)",
+      "antes": 99.905,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 3385,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Precisión",
+      "regla": "Edad expresada como entero",
+      "antes": 100,
+      "evaluados_antes": 197077,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 196983,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Consistencia",
+      "regla": "Coordenada de estación = canónica (±50 m)",
+      "antes": 100,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Consistencia",
+      "regla": "Nombre de estación = canónico",
+      "antes": 100,
+      "evaluados_antes": 3559284,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 3216397,
+      "fallas_despues": 0
+    },
+    {
+      "dimension": "Consistencia",
+      "regla": "Género del viaje = género del usuario",
+      "antes": 100,
+      "evaluados_antes": 1136377,
+      "fallas_antes": 0,
+      "despues": 100,
+      "evaluados_despues": 1005503,
+      "fallas_despues": 0
+    }
+  ],
+  "traza": [
+    {
+      "paso": "Usuarios: sin id / duplicados",
+      "filas_antes": 197077,
+      "filas_despues": 197077,
+      "eliminadas": 0
+    },
+    {
+      "paso": "Usuarios: edad fuera de 16–90",
+      "filas_antes": 197077,
+      "filas_despues": 196983,
+      "eliminadas": 94
+    },
+    {
+      "paso": "Usuarios: fecha de alta / género inválidos",
+      "filas_antes": 196983,
+      "filas_despues": 196983,
+      "eliminadas": 0
+    },
+    {
+      "paso": "Recorridos: duplicados",
+      "filas_antes": 3559284,
+      "filas_despues": 3559283,
+      "eliminadas": 1
+    },
+    {
+      "paso": "Recorridos: campos críticos faltantes",
+      "filas_antes": 3559283,
+      "filas_despues": 3555904,
+      "eliminadas": 3379
+    },
+    {
+      "paso": "Recorridos: fuera de 2024 / destino < origen",
+      "filas_antes": 3555904,
+      "filas_despues": 3555904,
+      "eliminadas": 0
+    },
+    {
+      "paso": "Recorridos: duración fuera de 60 s – 4 h",
+      "filas_antes": 3555904,
+      "filas_despues": 3227494,
+      "eliminadas": 328410
+    },
+    {
+      "paso": "Recorridos: estación fuera de CABA / sin catálogo",
+      "filas_antes": 3227494,
+      "filas_despues": 3227494,
+      "eliminadas": 0
+    },
+    {
+      "paso": "Recorridos: modelo de bicicleta inválido",
+      "filas_antes": 3227494,
+      "filas_despues": 3227494,
+      "eliminadas": 0
+    },
+    {
+      "paso": "Recorridos: género faltante sin dato en maestro",
+      "filas_antes": 3227494,
+      "filas_despues": 3216397,
+      "eliminadas": 11097
+    }
+  ],
+  "generado": "2026-12-10"
+}
